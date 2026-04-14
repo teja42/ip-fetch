@@ -2,6 +2,7 @@ use std::fs;
 use csv;
 use std::net::Ipv4Addr;
 use std::cmp;
+use serde;
 
 pub struct IpV4Data {
 	data: Vec<GeoLiteIpV4Range>,
@@ -34,19 +35,6 @@ struct GeoLiteIpV4Range {
 	data: Box<GeoLiteIpV4CountryBlocksRecord>,
 }
 
-fn compare_ip_v4(lhs: &Ipv4Addr, rhs: &Ipv4Addr) -> cmp::Ordering {
-	let lhs = u32::from(*lhs);
-	let rhs = u32::from(*rhs);
-
-	if lhs > rhs {
-		cmp::Ordering::Greater
-	} else if lhs < rhs {
-		cmp::Ordering::Less
-	} else {
-		cmp::Ordering::Equal
-	}
-}
-
 impl cmp::PartialEq<Self> for GeoLiteIpV4Range {
 	fn eq(&self, other: &Self) -> bool {
 		return self.min_addr == other.min_addr && self.max_addr == other.max_addr;
@@ -57,7 +45,15 @@ impl cmp::Eq for GeoLiteIpV4Range {}
 
 impl cmp::PartialOrd<Self> for GeoLiteIpV4Range {
 	fn partial_cmp(&self, other: &Self) -> Option<cmp::Ordering> {
-		Some(compare_ip_v4(&self.min_addr, &other.min_addr))
+		let order = if self.min_addr > other.min_addr {
+			cmp::Ordering::Greater
+		} else if self.min_addr < other.min_addr {
+			cmp::Ordering::Less
+		} else {
+			cmp::Ordering::Equal
+		};
+
+		Some(order)
 	}
 }
 
@@ -125,15 +121,15 @@ impl IpV4Data {
 
 	pub fn get_data_for_ipv4(&self, ip: Ipv4Addr) -> Option<GeoLiteIpV4CountryBlocksRecord> {
 		let result = self.data.binary_search_by(|probe| {
-			println!("{probe:?}");
+			// let min_addr = u32::from(probe.min_addr);
+			// let max_addr = u32::from(probe.max_addr);
+			// let ip_num = u32::from(ip);
 
-			let min_addr = u32::from(probe.min_addr);
-			let max_addr = u32::from(probe.max_addr);
-			let ip = u32::from(ip);
+			// println!("min: {} ({}) | max: {} ({}) | ip: {} ({})", min_addr, probe.min_addr, max_addr, probe.max_addr, ip, ip_num);
 
-			if min_addr == ip || max_addr == ip || min_addr > ip && max_addr < ip {
+			if probe.min_addr == ip || probe.max_addr == ip || (ip > probe.min_addr && ip < probe.max_addr) {
 				cmp::Ordering::Equal
-			} else if min_addr > ip {
+			} else if probe.min_addr > ip {
 				cmp::Ordering::Greater // indicates probe > target
 			} else {
 				cmp::Ordering::Less

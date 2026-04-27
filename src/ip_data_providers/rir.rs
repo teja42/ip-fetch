@@ -1,4 +1,4 @@
-use crate::ip_data_providers::generic::{GenericProvider, GenericProviderRangeItem};
+use crate::ip_data_providers::generic::{GenericProvider, GenericProviderRangeItem, Range};
 use serde;
 use std::net::{Ipv4Addr, Ipv6Addr};
 use std::{error, fmt, fs, io, net};
@@ -99,8 +99,7 @@ pub fn parse_file(
             let max_ip: net::Ipv4Addr = net::Ipv4Addr::from(max_ip);
 
             v4_ranges.push(Ipv4RangeItem {
-                min_ip,
-                max_ip,
+                range: Range { min_ip, max_ip },
                 data,
             });
         } else {
@@ -112,8 +111,7 @@ pub fn parse_file(
                 .1;
 
             v6_ranges.push(Ipv6RangeItem {
-                min_ip,
-                max_ip,
+                range: Range { min_ip, max_ip },
                 data,
             });
         }

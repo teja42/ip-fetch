@@ -120,7 +120,7 @@ pub fn parse_file(
     Ok((v4_ranges, v6_ranges))
 }
 
-pub fn new(file_paths: &[&str]) -> Result<(Ipv4Provider, Ipv6Provider), Box<dyn error::Error>> {
+pub fn new(file_paths: &[String]) -> Result<(Ipv4Provider, Ipv6Provider), Box<dyn error::Error>> {
     let mut v4_ranges: Vec<Ipv4RangeItem> = Vec::new();
     let mut v6_ranges: Vec<Ipv6RangeItem> = Vec::new();
 

@@ -19,17 +19,43 @@ struct AppState {
 
 #[tokio::main]
 async fn main() {
-    let port = 3000;
+    let port = match std::env::var("IP_FETCH_PORT") {
+        Ok(port) => port,
+        Err(_) => "3000".to_owned(),
+    };
 
     // initialize tracing
     tracing_subscriber::fmt::init();
 
+    let current_dir = std::env::current_dir().expect("Failed to get current directory");
+    let current_dir = current_dir.as_path();
+
     let rir_sources = [
-        "/home/kotashivateja/pd/ip-fetch/local_notes/rir/delegated-afrinic-extended-latest",
-        "/home/kotashivateja/pd/ip-fetch/local_notes/rir/delegated-apnic-extended-latest",
-        "/home/kotashivateja/pd/ip-fetch/local_notes/rir/delegated-arin-extended-latest",
-        "/home/kotashivateja/pd/ip-fetch/local_notes/rir/delegated-lacnic-extended-latest",
-        "/home/kotashivateja/pd/ip-fetch/local_notes/rir/delegated-ripencc-extended-latest",
+        current_dir
+            .join("./local_notes/rir/delegated-afrinic-extended-latest")
+            .to_str()
+            .unwrap()
+            .to_owned(),
+        current_dir
+            .join("./local_notes/rir/delegated-apnic-extended-latest")
+            .to_str()
+            .unwrap()
+            .to_owned(),
+        current_dir
+            .join("./local_notes/rir/delegated-arin-extended-latest")
+            .to_str()
+            .unwrap()
+            .to_owned(),
+        current_dir
+            .join("./local_notes/rir/delegated-lacnic-extended-latest")
+            .to_str()
+            .unwrap()
+            .to_owned(),
+        current_dir
+            .join("./local_notes/rir/delegated-ripencc-extended-latest")
+            .to_str()
+            .unwrap()
+            .to_owned(),
     ];
     let (rir_ip_v4_provider, rir_ip_v6_provider) = rir::new(&rir_sources[..]).unwrap();
 

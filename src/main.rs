@@ -76,7 +76,7 @@ fn build_empty_providers() -> RirProviders {
 }
 
 async fn root() -> &'static str {
-    "Hello, World!"
+    "Hello!\n\nThis is a free IP to country resolution API. Data is obtained from RIRs (Regional Internet Registry) and refreshed daily.\nSupports Ipv4 and Ipv6.\n\nUsage:\nGET https://ipfetch.net/ip?ip=1.1.1.1\n\nexample:\ncurl https://ipfetch.net/ip?ip=8.8.8.8\ncurl https://ipfetch.net/ip?ip=2001:de2:0:1::10"
 }
 
 #[derive(serde::Deserialize)]

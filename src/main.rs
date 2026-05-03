@@ -4,8 +4,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use axum::Json;
-use axum::extract::Query;
-use axum::extract::State;
+use axum::extract::{State, Path};
 use axum::http::StatusCode;
 use axum::response::IntoResponse;
 use axum::{Router, routing::get};
@@ -56,7 +55,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(root))
-        .route("/ip", get(get_ip_data))
+        .route("/ip/{ip_addr}", get(get_ip_data))
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind(format!("0.0.0.0:{port}"))
@@ -76,7 +75,7 @@ fn build_empty_providers() -> RirProviders {
 }
 
 async fn root() -> &'static str {
-    "Hello!\n\nThis is a free IP to country resolution API. Data is obtained from RIRs (Regional Internet Registry) and refreshed daily.\nSupports Ipv4 and Ipv6.\n\nUsage:\nGET https://ipfetch.net/ip?ip=1.1.1.1\n\nexample:\ncurl https://ipfetch.net/ip?ip=8.8.8.8\ncurl https://ipfetch.net/ip?ip=2001:de2:0:1::10"
+    "Hello!\n\nThis is a free IP to country resolution API. Data is obtained from RIRs (Regional Internet Registry) and refreshed daily.\nSupports Ipv4 and Ipv6.\n\nUsage:\nGET https://ipfetch.net/ip/1.1.1.1\n\nexample:\ncurl https://ipfetch.net/ip/8.8.8.8\ncurl https://ipfetch.net/ip/2001:de2:0:1::10"
 }
 
 #[derive(serde::Deserialize)]
@@ -91,13 +90,13 @@ struct Error {
 
 async fn get_ip_data(
     State(state): State<Arc<AppState>>,
-    Query(query_params): Query<IpDataQueryParams>,
+    Path(ip_addr): Path<String>,
 ) -> impl IntoResponse {
     let data: Option<rir::ProviderData>;
 
     let providers = state.providers.load_full();
 
-    match query_params.ip.parse::<net::IpAddr>() {
+    match ip_addr.parse::<net::IpAddr>() {
         Ok(net::IpAddr::V4(v4)) => {
             data = providers.v4.get_data(v4);
         }
